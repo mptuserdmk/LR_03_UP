@@ -29,7 +29,8 @@ export default function Services() {
   const [addingCategory, setAddingCategory] = useState(false);
   const [catError, setCatError] = useState('');
 
-  const isStaffOrAdmin = user && (user.role_id === 1 || user.role_id === 2 || user.role_title === 'Главный администратор' || user.role_title?.includes('Сотрудник'));
+  const isMainAdmin = user && (user.role_id === 1 || user.role_title === 'Главный администратор' || user.role_title === 'Администратор');
+  const isStaffOrAdmin = user && (user.role_id === 1 || user.role_id === 2 || user.role_title === 'Главный администратор' || user.role_title === 'Администратор' || user.role_title?.includes('Сотрудник'));
 
   const loadData = async () => {
     try {
@@ -123,6 +124,7 @@ export default function Services() {
   };
 
   const handleAddToCart = async (service) => {
+    if (isMainAdmin) return;
     try {
       await addToCart(service);
       setToastMessage(`«${service.title}» добавлена в корзину`);
@@ -486,16 +488,18 @@ export default function Services() {
                           <span className="service-duration">{service.duration || 30} мин.</span>
                         </div>
 
-                        <div className="service-card-actions">
-                          <button
-                            type="button"
-                            className={`btn ${inCartQty > 0 ? 'btn-primary' : 'btn-secondary'} btn-sm`}
-                            style={{ width: '100%' }}
-                            onClick={() => handleAddToCart(service)}
-                          >
-                            {inCartQty > 0 ? `В корзине (${inCartQty}) +` : 'Добавить в корзину'}
-                          </button>
-                        </div>
+                        {!isMainAdmin && (
+                          <div className="service-card-actions">
+                            <button
+                              type="button"
+                              className={`btn ${inCartQty > 0 ? 'btn-primary' : 'btn-secondary'} btn-sm`}
+                              style={{ width: '100%' }}
+                              onClick={() => handleAddToCart(service)}
+                            >
+                              {inCartQty > 0 ? `В корзине (${inCartQty}) +` : 'Добавить в корзину'}
+                            </button>
+                          </div>
+                        )}
                       </div>
                     </div>
                   );

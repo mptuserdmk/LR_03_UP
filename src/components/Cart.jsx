@@ -183,6 +183,34 @@ export default function Cart() {
     );
   }
 
+  const isMainAdmin = user && (user.role_id === 1 || user.role_title === 'Главный администратор' || user.role_title === 'Администратор');
+
+  if (isMainAdmin) {
+    return (
+      <div className="page-container">
+        <div className="page-header">
+          <div>
+            <h1 className="page-title">Корзина недоступна</h1>
+            <p className="page-subtitle">Администраторам недоступна функция корзины и клиентской записи на услуги</p>
+          </div>
+        </div>
+        <div style={{ textAlign: 'center', padding: '3rem 1rem', background: 'var(--bg-subtle)', border: '1px solid var(--border)', borderRadius: '6px' }}>
+          <p style={{ color: 'var(--text-muted)', marginBottom: '1.5rem' }}>
+            Для управления услугами, скидками и категориями перейдите в панель управления.
+          </p>
+          <div style={{ display: 'flex', gap: '0.5rem', justifyContent: 'center' }}>
+            <Link to="/admin" className="btn btn-primary">
+              Панель управления
+            </Link>
+            <Link to="/catalog" className="btn btn-secondary">
+              В каталог
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="page-container">
       <div className="page-header">

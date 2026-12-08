@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useAuth } from './context/AuthContext';
+import { useTheme } from './context/ThemeContext';
 import { loginUser, registerUser, forgotPassword, resetPassword } from './api/users';
 import { useNavigate } from 'react-router-dom';
 
@@ -39,6 +40,7 @@ function Login() {
 
   const navigate = useNavigate();
   const { login } = useAuth();
+  const { theme, toggleTheme } = useTheme();
 
   const validateLoginForm = () => {
     const errors = {};
@@ -192,6 +194,17 @@ function Login() {
 
   return (
     <div className="auth-wrapper">
+      <div className="auth-theme-toggle-container">
+        <button
+          type="button"
+          className="btn-theme-toggle"
+          onClick={toggleTheme}
+          title="Сменить цветовую тему"
+        >
+          {theme === 'dark' ? 'Светлая тема' : 'Темная тема'}
+        </button>
+      </div>
+
       <div className="auth-card" style={{ maxWidth: authMode === 'register' ? '500px' : '420px' }}>
         <div className="auth-header">
           <h2 className="auth-title">
@@ -376,9 +389,9 @@ function Login() {
           <button
             type="button"
             className="account-preset-btn"
-            onClick={() => fillTestAccount('isip_m.k.devlet@gmail.com', 'admin123')}
+            onClick={() => fillTestAccount('isip_m.i.afanasiev@mpt.ru', 'admin123')}
           >
-            <div className="account-preset-name">Максим</div>
+            <div className="account-preset-name">Админ</div>
             <div className="account-preset-role">Главный администратор</div>
           </button>
 

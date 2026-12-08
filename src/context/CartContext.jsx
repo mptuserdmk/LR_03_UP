@@ -10,8 +10,10 @@ export function CartProvider({ children }) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
 
+  const isMainAdmin = user && (user.role_id === 1 || user.role_title === 'Главный администратор' || user.role_title === 'Администратор');
+
   const loadCart = useCallback(async () => {
-    if (!user || !user.id_user) {
+    if (!user || !user.id_user || isMainAdmin) {
       setCartInfo(null);
       setItems([]);
       return;
@@ -30,7 +32,7 @@ export function CartProvider({ children }) {
     } finally {
       setLoading(false);
     }
-  }, [user]);
+  }, [user, isMainAdmin]);
 
   useEffect(() => {
     loadCart();
@@ -38,6 +40,8 @@ export function CartProvider({ children }) {
 
   const addToCart = async (service, qty = 1) => {
     if (!user) return { success: false, error: 'Необходима авторизация' };
+    if (isMainAdmin) return { success: false, error: 'Администраторам недоступно добавление в корзину' };
+
     try {
       setError(null);
       let activeCartId = cartInfo?.id_cart;
@@ -69,7 +73,7 @@ export function CartProvider({ children }) {
   };
 
   const updateQuantity = async (serviceId, quantity) => {
-    if (!user) return;
+    if (!user || isMainAdmin) return;
     try {
       setError(null);
       let activeCartId = cartInfo?.id_cart;
@@ -97,7 +101,7 @@ export function CartProvider({ children }) {
   };
 
   const removeFromCart = async (serviceId) => {
-    if (!user) return;
+    if (!user || isMainAdmin) return;
     try {
       setError(null);
       let activeCartId = cartInfo?.id_cart;
@@ -119,7 +123,7 @@ export function CartProvider({ children }) {
   };
 
   const clearCart = async () => {
-    if (!user) return;
+    if (!user || isMainAdmin) return;
     try {
       setError(null);
       let activeCartId = cartInfo?.id_cart;

@@ -1,13 +1,15 @@
 import { NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from './context/AuthContext';
 import { useCart } from './context/CartContext';
+import { useTheme } from './context/ThemeContext';
 
 function Menu() {
   const { user, logout } = useAuth();
   const { totalCount } = useCart();
+  const { theme, toggleTheme } = useTheme();
   const navigate = useNavigate();
 
-  const isMainAdmin = user && (user.role_id === 1 || user.role_title === 'Главный администратор');
+  const isMainAdmin = user && (user.role_id === 1 || user.role_title === 'Главный администратор' || user.role_title === 'Администратор');
   const isStaff = user && (user.role_id === 2 || user.role_title?.includes('Сотрудник'));
   const isStaffOrAdmin = isMainAdmin || isStaff;
 
@@ -20,7 +22,7 @@ function Menu() {
     <header className="topbar-header">
       <div className="topbar-left">
         <NavLink to="/catalog" className="brand-title">
-          GRANITE SALON
+          УСЛУГИ
         </NavLink>
 
         <nav className="nav-group">
@@ -28,34 +30,45 @@ function Menu() {
             to="/catalog"
             className={({ isActive }) => `nav-btn ${isActive ? 'active' : ''}`}
           >
-            Каталог услуг
+            Каталог
           </NavLink>
 
-          <NavLink
-            to="/cart"
-            className={({ isActive }) => `nav-btn ${isActive ? 'active' : ''}`}
-          >
-            Корзина
-            {totalCount > 0 && <span className="nav-cart-badge">{totalCount}</span>}
-          </NavLink>
+          {!isMainAdmin && (
+            <NavLink
+              to="/cart"
+              className={({ isActive }) => `nav-btn ${isActive ? 'active' : ''}`}
+            >
+              Корзина
+              {totalCount > 0 && <span className="nav-cart-badge">{totalCount}</span>}
+            </NavLink>
+          )}
 
           {isStaffOrAdmin && (
             <NavLink
               to="/admin"
               className={({ isActive }) => `nav-btn ${isActive ? 'active' : ''}`}
             >
-              Управление (Админ)
+              Управление
             </NavLink>
           )}
         </nav>
       </div>
 
       <div className="topbar-right">
+        <button
+          type="button"
+          className="btn-theme-toggle"
+          onClick={toggleTheme}
+          title="Сменить цветовую тему"
+        >
+          {theme === 'dark' ? 'Светлая тема' : 'Темная тема'}
+        </button>
+
         {user && (
           <div className="user-profile-widget">
             <div className="user-info-text">
               <span className="user-name">
-                {user.first_name || 'Пользователь'} {user.second_name || ''}
+                {isMainAdmin ? 'Админ' : `${user.first_name || 'Пользователь'} ${user.second_name || ''}`.trim()}
               </span>
               <div className="user-subinfo">
                 <span className="user-role-badge">

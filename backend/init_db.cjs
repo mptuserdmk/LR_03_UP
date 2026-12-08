@@ -1,26 +1,31 @@
 const { Client, Pool } = require('pg');
+const path = require('path');
+require('dotenv').config({ path: path.join(__dirname, '.env') });
+require('dotenv').config({ path: path.join(__dirname, '..', '.env') });
+
+const targetDb = process.env.PG_DATABASE || 'salon_db';
 
 const dbConfig = {
-  host: 'localhost',
-  user: 'postgres',
-  password: '123456',
-  port: 5432,
+  host: process.env.PG_HOST || 'localhost',
+  user: process.env.PG_USER || 'postgres',
+  password: process.env.PG_PASSWORD || '123456',
+  port: parseInt(process.env.PG_PORT || '5432', 10),
 };
 
 async function initDB() {
   const rootClient = new Client({ ...dbConfig, database: 'postgres' });
   await rootClient.connect();
 
-  const checkDb = await rootClient.query("SELECT 1 FROM pg_database WHERE datname = 'salon_db'");
+  const checkDb = await rootClient.query("SELECT 1 FROM pg_database WHERE datname = $1", [targetDb]);
   if (checkDb.rowCount === 0) {
-    console.log('Creating database salon_db...');
-    await rootClient.query('CREATE DATABASE salon_db');
+    console.log(`Creating database ${targetDb}...`);
+    await rootClient.query(`CREATE DATABASE "${targetDb}"`);
   } else {
-    console.log('Database salon_db already exists.');
+    console.log(`Database ${targetDb} already exists.`);
   }
   await rootClient.end();
 
-  const pool = new Pool({ ...dbConfig, database: 'salon_db' });
+  const pool = new Pool({ ...dbConfig, database: targetDb });
 
   console.log('Creating/updating tables...');
   await pool.query(`
@@ -158,7 +163,7 @@ async function initDB() {
   // 3. Users: Admin, Staff, Master, Client
   await pool.query(`
     INSERT INTO users (id_user, second_name, first_name, middle_name, role_id, email, password, discount_id, phone, address) VALUES
-      (1, 'Девлет', 'Максим', 'Керимович', 1, 'isip_m.k.devlet@gmail.com', 'admin123', 4, '+7 (999) 111-22-33', 'г. Москва, ул. Арбат, д. 10'),
+      (1, 'Администратор', 'Админ', '', 1, 'isip_m.i.afanasiev@mpt.ru', 'admin123', 4, '+7 (999) 111-22-33', 'г. Москва, ул. Арбат, д. 10'),
       (2, 'Петров', 'Иван', 'Сергеевич', 4, 'ivan.petrov@mail.ru', '123456', 3, '+7 (999) 777-88-99', 'г. Москва, пр-т Мира, д. 24, кв. 15'),
       (3, 'Смирнова', 'Анна', 'Игоревна', 3, 'anna.master@salon.ru', '123456', 1, '+7 (999) 222-33-44', 'г. Москва, Салон красоты'),
       (4, 'Ковалева', 'Елена', 'Викторовна', 2, 'elena.staff@salon.ru', 'staff123', 2, '+7 (999) 555-44-33', 'г. Москва, ул. Тверская, д. 5'),
@@ -198,7 +203,7 @@ async function initDB() {
       duration: 45,
       price: 1500.00,
       discount_id: 1,
-      image_url: 'https://images.unsplash.com/photo-1503951914875-452162b0f3f1?w=600&auto=format&fit=crop&q=80',
+      image_url: null,
       category_id: 1
     },
     {
@@ -208,7 +213,7 @@ async function initDB() {
       duration: 60,
       price: 2500.00,
       discount_id: 1,
-      image_url: 'https://images.unsplash.com/photo-1560066984-138dadb4c035?w=600&auto=format&fit=crop&q=80',
+      image_url: null,
       category_id: 1
     },
     {
@@ -218,7 +223,7 @@ async function initDB() {
       duration: 50,
       price: 1800.00,
       discount_id: 2,
-      image_url: 'https://images.unsplash.com/photo-1622286342621-4bd786c2447c?w=600&auto=format&fit=crop&q=80',
+      image_url: null,
       category_id: 1
     },
     {
@@ -228,7 +233,7 @@ async function initDB() {
       duration: 40,
       price: 1300.00,
       discount_id: 1,
-      image_url: 'https://images.unsplash.com/photo-1621605815971-fbc98d665033?w=600&auto=format&fit=crop&q=80',
+      image_url: null,
       category_id: 2
     },
     {
@@ -238,7 +243,7 @@ async function initDB() {
       duration: 45,
       price: 1900.00,
       discount_id: 4,
-      image_url: 'https://images.unsplash.com/photo-1512690459411-b9245aed614b?w=600&auto=format&fit=crop&q=80',
+      image_url: null,
       category_id: 2
     },
     {
@@ -248,7 +253,7 @@ async function initDB() {
       duration: 25,
       price: 1100.00,
       discount_id: 1,
-      image_url: 'https://images.unsplash.com/photo-1599566150163-29194dcaad36?w=600&auto=format&fit=crop&q=80',
+      image_url: null,
       category_id: 2
     },
     {
@@ -258,7 +263,7 @@ async function initDB() {
       duration: 180,
       price: 7500.00,
       discount_id: 5,
-      image_url: 'https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?w=600&auto=format&fit=crop&q=80',
+      image_url: null,
       category_id: 3
     },
     {
@@ -268,7 +273,7 @@ async function initDB() {
       duration: 90,
       price: 3900.00,
       discount_id: 1,
-      image_url: 'https://images.unsplash.com/photo-1562322140-8baeececf3df?w=600&auto=format&fit=crop&q=80',
+      image_url: null,
       category_id: 3
     },
     {
@@ -278,7 +283,7 @@ async function initDB() {
       duration: 60,
       price: 2800.00,
       discount_id: 2,
-      image_url: 'https://images.unsplash.com/photo-1580618672591-eb180b1a973f?w=600&auto=format&fit=crop&q=80',
+      image_url: null,
       category_id: 3
     },
     {
@@ -288,7 +293,7 @@ async function initDB() {
       duration: 75,
       price: 4500.00,
       discount_id: 3,
-      image_url: 'https://images.unsplash.com/photo-1516975080664-ed2fc6a32937?w=600&auto=format&fit=crop&q=80',
+      image_url: null,
       category_id: 4
     },
     {
@@ -298,7 +303,7 @@ async function initDB() {
       duration: 40,
       price: 1800.00,
       discount_id: 1,
-      image_url: 'https://images.unsplash.com/photo-1540555700478-4be289fbecef?w=600&auto=format&fit=crop&q=80',
+      image_url: null,
       category_id: 4
     },
     {
@@ -308,7 +313,7 @@ async function initDB() {
       duration: 120,
       price: 5200.00,
       discount_id: 1,
-      image_url: 'https://images.unsplash.com/photo-1519699047748-de8e457a634e?w=600&auto=format&fit=crop&q=80',
+      image_url: null,
       category_id: 4
     },
     {
@@ -318,7 +323,7 @@ async function initDB() {
       duration: 45,
       price: 1400.00,
       discount_id: 1,
-      image_url: 'https://images.unsplash.com/photo-1632345031435-8727f6897d53?w=600&auto=format&fit=crop&q=80',
+      image_url: null,
       category_id: 5
     },
     {
@@ -328,7 +333,7 @@ async function initDB() {
       duration: 80,
       price: 2300.00,
       discount_id: 2,
-      image_url: 'https://images.unsplash.com/photo-1604654894610-df63bc536371?w=600&auto=format&fit=crop&q=80',
+      image_url: null,
       category_id: 5
     },
     {
@@ -338,7 +343,7 @@ async function initDB() {
       duration: 70,
       price: 2900.00,
       discount_id: 1,
-      image_url: 'https://images.unsplash.com/photo-1519014816548-bf5fe059798b?w=600&auto=format&fit=crop&q=80',
+      image_url: null,
       category_id: 5
     },
     {
@@ -348,7 +353,7 @@ async function initDB() {
       duration: 40,
       price: 1300.00,
       discount_id: 1,
-      image_url: 'https://images.unsplash.com/photo-1512496015851-a90fb38ba796?w=600&auto=format&fit=crop&q=80',
+      image_url: null,
       category_id: 5
     },
     {
@@ -358,7 +363,7 @@ async function initDB() {
       duration: 60,
       price: 3200.00,
       discount_id: 2,
-      image_url: 'https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?w=600&auto=format&fit=crop&q=80',
+      image_url: null,
       category_id: 6
     },
     {
@@ -368,7 +373,7 @@ async function initDB() {
       duration: 50,
       price: 2700.00,
       discount_id: 3,
-      image_url: 'https://images.unsplash.com/photo-1544161515-4ab6ce6db874?w=600&auto=format&fit=crop&q=80',
+      image_url: null,
       category_id: 6
     },
     {
@@ -378,7 +383,7 @@ async function initDB() {
       duration: 30,
       price: 1200.00,
       discount_id: 1,
-      image_url: 'https://images.unsplash.com/photo-1506126613408-eca07ce68773?w=600&auto=format&fit=crop&q=80',
+      image_url: null,
       category_id: 6
     },
     {
@@ -388,7 +393,7 @@ async function initDB() {
       duration: 35,
       price: 1000.00,
       discount_id: 1,
-      image_url: 'https://images.unsplash.com/photo-1595867818082-083862f3d630?w=600&auto=format&fit=crop&q=80',
+      image_url: null,
       category_id: 1
     },
     {
@@ -398,7 +403,7 @@ async function initDB() {
       duration: 60,
       price: 2200.00,
       discount_id: 4,
-      image_url: 'https://images.unsplash.com/photo-1508214751196-bcfd4ca60f91?w=600&auto=format&fit=crop&q=80',
+      image_url: null,
       category_id: 1
     },
     {
@@ -408,7 +413,7 @@ async function initDB() {
       duration: 90,
       price: 3600.00,
       discount_id: 5,
-      image_url: 'https://images.unsplash.com/photo-1585747860715-2ba37e788b70?w=600&auto=format&fit=crop&q=80',
+      image_url: null,
       category_id: 1
     }
   ];
